@@ -84,36 +84,4 @@ jobs:
             "${{ secrets.WEBSUPPORT_DEPLOY_DIR }}"
 
       - name: Smoke test live site
-        run: |
-          UA='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36'
-          sleep 5
-          fail=0
-          for path in / /privacy/ /terms/ /security/ /robots.txt /sitemap.xml; do
-            sleep 2
-            STATUS=$(curl -s -o /dev/null -w "%{http_code}" -A "$UA" "https://arenibus.polascin.net${path}")
-            echo "https://arenibus.polascin.net${path} HTTP $STATUS"
-            if [ "$STATUS" != "200" ]; then
-              sleep 5
-              STATUS=$(curl -s -o /dev/null -w "%{http_code}" -A "$UA" "https://arenibus.polascin.net${path}")
-              echo "retry ${path} HTTP $STATUS"
-            fi
-            if [ "$STATUS" != "200" ]; then
-              echo "Smoke test failed: ${path} did not return HTTP 200"
-              fail=1
-            fi
-          done
-          if [ "$fail" != "0" ]; then
-            exit 1
-          fi
-          CSP=$(curl -sI -A "$UA" "https://arenibus.polascin.net/" | tr -d '\r' | awk -F': ' 'tolower($1)=="content-security-policy"{print $2}')
-          echo "CSP: $CSP"
-          case "$CSP" in
-            *"script-src"*"'unsafe-inline'"*)
-              echo "CSP allows Next.js inline hydration scripts"
-              ;;
-            *)
-              echo "Smoke test failed: CSP must include script-src 'unsafe-inline' for Next.js hydration"
-              exit 1
-              ;;
-          esac
-          echo "Live routes responded with HTTP 200"
+        run: bash scripts/smoke-live.sh
