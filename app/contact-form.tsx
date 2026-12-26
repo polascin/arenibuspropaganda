@@ -1,11 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { fieldFocusClass, proseLinkClass } from "./link-styles";
 
 const CONTACT_MAILTO = "mailto:arenibus@polascin.net";
 const FORMSPREE_ENDPOINT = "https://formspree.io/f/mvzebqzj";
 const fieldClass = `w-full px-4 py-3 border border-border rounded-lg ${fieldFocusClass} bg-surface text-foreground transition-shadow disabled:opacity-70`;
+
+const subscribeToHydration = () => () => {};
+const clientIsReady = () => true;
+const serverIsReady = () => false;
 
 function buildMailto(name: string, email: string, message: string) {
   const subject = encodeURIComponent("Správa z webu Arenibus");
@@ -14,6 +18,8 @@ function buildMailto(name: string, email: string, message: string) {
 }
 
 export default function ContactForm() {
+  // Keep the native form inactive until React can intercept submission.
+  const canSubmit = useSyncExternalStore(subscribeToHydration, clientIsReady, serverIsReady);
   const [formStatus, setFormStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [fallbackMailto, setFallbackMailto] = useState(CONTACT_MAILTO);
   const statusRef = useRef<HTMLParagraphElement>(null);
@@ -72,7 +78,7 @@ export default function ContactForm() {
           .
         </p>
       </noscript>
-      <fieldset disabled={formStatus === "submitting"} className="space-y-4 border-0 p-0 m-0 min-w-0">
+      <fieldset disabled={!canSubmit || formStatus === "submitting"} className="space-y-4 border-0 p-0 m-0 min-w-0">
       <legend className="sr-only">Kontaktné údaje</legend>
       <div>
         <label htmlFor="contact-name" className="block text-sm font-medium text-foreground-2 mb-1">Vaše meno</label>
@@ -130,7 +136,7 @@ export default function ContactForm() {
       />
       <button
         type="submit"
-        disabled={formStatus === "submitting"}
+        disabled={!canSubmit || formStatus === "submitting"}
         className="btn-primary w-full px-6 py-3 bg-brand text-brand-text rounded-lg font-semibold hover:bg-brand-strong disabled:opacity-70 disabled:cursor-not-allowed disabled:transform-none"
       >
         {formStatus === "submitting" ? "Odosielam správu" : "Odoslať správu"}

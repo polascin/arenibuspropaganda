@@ -77,7 +77,15 @@
   settings.setAttribute("aria-expanded", "false");
   settings.textContent = sk ? "Nastavenia analytiky" : "Analytics settings";
   settings.addEventListener("click", () => show(true));
-  (document.querySelector("footer") || document.body).appendChild(settings);
+  function mountSettings() {
+    const host = document.querySelector("footer") || document.body;
+    if (settings.parentElement !== host) host.appendChild(settings);
+  }
+  mountSettings();
+  // Next.js keeps this script alive when client navigation replaces the footer.
+  new MutationObserver(() => {
+    if (!settings.isConnected || settings.parentElement === document.body) mountSettings();
+  }).observe(document.body, { childList: true, subtree: true });
   function show(fromSettings = false) {
     if (banner) {
       banner.focus();

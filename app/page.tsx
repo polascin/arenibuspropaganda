@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { DEMO_VERSION, SITE_ORIGIN } from "@/lib/site";
+import { DEMO_VERSION, SITE_DESCRIPTION, SITE_OG_IMAGE, SITE_TITLE } from "@/lib/site";
 import ContactForm from "./contact-form";
 import FeaturesSection from "./features-section";
 import HashLink from "./hash-link";
@@ -15,7 +15,13 @@ export const metadata: Metadata = {
     canonical: "/",
   },
   openGraph: {
-    url: `${SITE_ORIGIN}/`,
+    type: "website",
+    locale: "sk_SK",
+    url: "/",
+    siteName: "Arenibus",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    images: [SITE_OG_IMAGE],
   },
 };
 

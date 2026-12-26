@@ -37,16 +37,6 @@ export const metadata: Metadata = {
       follow: true,
     },
   },
-  // Homepage-only canonical / openGraph.url live on app/page.tsx so legal and
-  // 404 routes do not inherit a self-referencing home URL by default.
-  openGraph: {
-    type: "website",
-    locale: "sk_SK",
-    siteName: "Arenibus",
-    title: SITE_TITLE,
-    description: SITE_DESCRIPTION,
-    images: [SITE_OG_IMAGE],
-  },
   twitter: {
     card: "summary_large_image",
     title: SITE_TITLE,
@@ -91,7 +81,7 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-full flex flex-col font-sans">{children}
-        <Script src="/clarity-consent.js?v=20261105c" strategy="afterInteractive" data-project="z6sz54ayk0" data-paths="/,/privacy/,/terms/,/security/" data-privacy="/privacy/" />
+        <Script src="/clarity-consent.js?v=20261217" strategy="afterInteractive" data-project="z6sz54ayk0" data-paths="/,/privacy/,/terms/,/security/" data-privacy="/privacy/" />
       </body>
     </html>
   );
