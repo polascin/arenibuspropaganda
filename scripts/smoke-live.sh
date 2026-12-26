@@ -59,7 +59,7 @@ trap 'rm -rf -- "$scratch"' EXIT
 sleep "$INITIAL_SLEEP"
 
 fail=0
-for path in "${ROUTES[@]}" /robots.txt /sitemap.xml; do
+for path in "${ROUTES[@]}" /__next._tree.txt /privacy/index.txt /robots.txt /sitemap.xml; do
   if ! STATUS=$(curl "${CURL_ARGS[@]}" --dump-header "$scratch/headers" \
     --output "$scratch/body" --write-out "%{http_code}" "${ORIGIN}${path}"); then
     echo "Smoke test failed: ${path} returned HTTP ${STATUS:-000} or the request was interrupted"

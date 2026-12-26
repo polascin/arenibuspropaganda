@@ -5,6 +5,7 @@ import functools
 from html.parser import HTMLParser
 import http.server
 import os
+import re
 from pathlib import Path
 import subprocess
 import tarfile
@@ -87,6 +88,21 @@ class StaticExportHandler(http.server.SimpleHTTPRequestHandler):
 
 
 class SmokeTest(unittest.TestCase):
+    def test_navigation_access_is_limited_to_public_routes(self):
+        export = ROOT / "out"
+        rules = (export / ".htaccess").read_text()
+        expression = rules.split('Require expr "%{REQUEST_URI} =~ m#', 1)[1].split('#"', 1)[0]
+        names = rules.split('<FilesMatch "')[-1].split('"', 1)[0]
+        for route in ("", "privacy/", "terms/", "security/"):
+            page = route.replace("/", ".")
+            for filename in ("index.txt", "__next._tree.txt", f"__next.{page}__PAGE__.txt"):
+                self.assertTrue((export / route / filename).is_file())
+                self.assertRegex(filename, names)
+                self.assertRegex("/" + route + filename, expression)
+        for path in ("/private/index.txt", "/data.txt", "/privacy/notes.txt",
+                     "/privacy/__next.terms.__PAGE__.txt", "/other/__next._tree.txt"):
+            self.assertNotRegex(path, expression)
+
     def test_real_export_and_false_positives(self):
         handler = functools.partial(StaticExportHandler, directory=ROOT / "out")
         server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)

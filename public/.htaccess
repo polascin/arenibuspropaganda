@@ -39,3 +39,8 @@ ErrorDocument 404 /404.html
 
 Options -Indexes
 ServerSignature Off
+
+# The parent site denies .txt. Only the exported Next.js route data is public.
+<FilesMatch "^(?:index|__next[.](?:_tree|(?:privacy[.]|terms[.]|security[.])?__PAGE__))[.]txt$">
+    Require expr "%{REQUEST_URI} =~ m#^/(?:(?:(?:privacy|terms|security)/)?(?:index|__next[.]_tree)|__next[.]__PAGE__|privacy/__next[.]privacy[.]__PAGE__|terms/__next[.]terms[.]__PAGE__|security/__next[.]security[.]__PAGE__)[.]txt$#"
+</FilesMatch>
